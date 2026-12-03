@@ -48,11 +48,11 @@ The INA219 and OLED share the I²C bus. The INA219 must be in series with the lo
 
 ## Settings and operation
 
-- Use Serial Monitor's `LDR_AO`/web dashboard reading in bright and dark conditions. Set the dashboard's threshold between the readings and choose whether AO rises or falls in darkness.
-- Most relay boards are active-low. If yours is active-high, change `RELAY_ACTIVE_LOW_DEFAULT` to `false` in the sketch before upload.
+- The current sketch defaults to **AO higher in darkness**, matching the behavior you reported. Check the AO value in bright and dark conditions, choose the correct direction in the dashboard, and set the threshold between those readings.
+- If a load's dashboard state says ON but its relay or fan driver does not switch, select its actual input polarity in the dashboard settings: relay active LOW/HIGH and fan driver active HIGH/LOW. The page shows the commanded GPIO state; it cannot sense whether a physical load actually turned on.
 - The dashboard starts in AUTO. In AUTO, the light relay is on only while the room is occupied and dark; the fan MOSFET is on while occupied. Use the controls to switch to manual mode; press AUTO to resume sensor control.
 - The dashboard's browser supplies the ESP32's local date/time. The ESP32 keeps time and stores daily watt-hour totals in NVS; after a long power-off, the browser syncs the clock again when the dashboard is opened.
-- Estimated cost is `energy in kWh × configured rate`. It is an estimate for the monitored low-voltage circuit, not a utility bill reading.
+- Estimated cost is `energy in Wh × configured rate in ₹/kWh ÷ 1000`. For example, at ₹8/kWh, **0.01 Wh costs ₹0.00008**, so the dashboard now shows six decimal places instead of rounding it to ₹0.00. (Wh is energy; W/h is a different unit.)
 - The alert limits are adjustable on the dashboard. The alert needs three consecutive samples over the selected power or current limit.
 
 ## Wokwi note

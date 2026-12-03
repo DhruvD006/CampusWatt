@@ -34,6 +34,7 @@ constexpr size_t HISTORY_DAYS = 7;
 constexpr int OLED_WIDTH = 128;
 constexpr int OLED_HEIGHT = 64;
 constexpr bool RELAY_ACTIVE_LOW_DEFAULT = true; // Change to false for active-high relay boards.
+constexpr bool FAN_ACTIVE_LOW_DEFAULT = false;  // Most MOSFET driver inputs are active-high.
 
 struct DayRecord {
   int32_t dayKey; // Local day number supplied by a connected phone/browser.
@@ -59,8 +60,9 @@ bool manualLight = false;
 bool manualFan = false;
 bool alertActive = false;
 bool alertLatched = false;
-bool ldrDarkIsLow = true;
+bool ldrDarkIsLow = false; // This module reads higher in darkness, based on the observed behavior.
 bool relayActiveLow = RELAY_ACTIVE_LOW_DEFAULT;
+bool fanActiveLow = FAN_ACTIVE_LOW_DEFAULT;
 
 uint8_t overLimitSamples = 0;
 int ldrRaw = 0;
@@ -85,6 +87,8 @@ char roomName[25] = "Classroom 1";
 char alertText[72] = "No abnormal usage detected";
 DayRecord history[HISTORY_DAYS];
 
+void runAutomation(unsigned long now);
+
 static const char DASHBOARD_HTML[] PROGMEM = R"CWHTML(
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>CampusWatt</title>
 <style>
@@ -99,19 +103,19 @@ static const char DASHBOARD_HTML[] PROGMEM = R"CWHTML(
 <article class="card alert wide" id="alert"><h2>⚠ Abnormal usage alert</h2><div id="alertText">—</div></article>
 <article class="card wide"><h2>Loads &amp; control</h2><div class="small">Light relay: <b id="light">—</b> &nbsp; Fan MOSFET: <b id="fan">—</b></div><div class="small">Control mode: <b id="mode">—</b> · Connected devices: <b id="clients">—</b></div><div class="controls" style="margin-top:12px"><button id="autoBtn" onclick="control('auto')">AUTO</button><button onclick="control('light',1)">Light ON</button><button onclick="control('light',0)">Light OFF</button><button onclick="control('fan',1)">Fan ON</button><button onclick="control('fan',0)">Fan OFF</button></div><div class="small" style="margin-top:10px">AUTO uses PIR and LDR locally. Manual settings stay active until AUTO is selected.</div></article>
 <article class="card wide"><h2>Room-wise energy record · last 7 days</h2><table class="records"><thead><tr><th>Day</th><th>Energy</th><th>Estimated cost</th></tr></thead><tbody id="records"></tbody></table><div class="small">Energy accumulates from the INA219. A phone sets the room's local date when it opens this dashboard.</div></article>
-<article class="card wide"><h2>Room &amp; alert settings</h2><form id="settings"><div class="formgrid"><div><label for="room">Room name</label><input id="roomInput" name="room" maxlength="24" value="Classroom 1"></div><div><label for="rate">Electricity rate (₹ / kWh)</label><input id="rate" name="rate" type="number" min="0" max="10000" step="0.01" value="8"></div><div><label for="threshold">LDR dark threshold (0–4095)</label><input id="threshold" name="threshold" type="number" min="0" max="4095" value="2200"></div><div><label for="direction">LDR reading in darkness</label><select id="direction" name="darkLow"><option value="1">AO is lower when dark</option><option value="0">AO is higher when dark</option></select></div><div><label for="alertW">High power alert (W)</label><input id="alertW" name="alertW" type="number" min="0.1" max="1000" step="0.1" value="25"></div><div><label for="alertA">High current alert (A)</label><input id="alertA" name="alertA" type="number" min="0.01" max="10" step="0.01" value="2.5"></div></div><div class="actions"><button type="submit">Save settings</button><button type="button" onclick="clearAlert()">Acknowledge alert</button></div></form></article>
+<article class="card wide"><h2>Room &amp; alert settings</h2><form id="settings"><div class="formgrid"><div><label for="room">Room name</label><input id="roomInput" name="room" maxlength="24" value="Classroom 1"></div><div><label for="rate">Electricity rate (₹ / kWh)</label><input id="rate" name="rate" type="number" min="0" max="10000" step="0.01" value="8"></div><div><label for="threshold">LDR dark threshold (0–4095)</label><input id="threshold" name="threshold" type="number" min="0" max="4095" value="2200"></div><div><label for="direction">LDR reading in darkness</label><select id="direction" name="darkLow"><option value="0">AO is higher when dark</option><option value="1">AO is lower when dark</option></select></div><div><label for="relayLow">Relay turns on with</label><select id="relayLow" name="relayLow"><option value="1">LOW input</option><option value="0">HIGH input</option></select></div><div><label for="fanLow">Fan driver turns on with</label><select id="fanLow" name="fanLow"><option value="0">HIGH input</option><option value="1">LOW input</option></select></div><div><label for="alertW">High power alert (W)</label><input id="alertW" name="alertW" type="number" min="0.1" max="1000" step="0.1" value="25"></div><div><label for="alertA">High current alert (A)</label><input id="alertA" name="alertA" type="number" min="0.01" max="10" step="0.01" value="2.5"></div></div><div class="actions"><button type="submit">Save settings</button><button type="button" onclick="clearAlert()">Acknowledge alert</button></div></form></article>
 <article class="card wide"><h2>Meter &amp; automation status</h2><div class="small" id="meterStatus">Checking INA219…</div><div class="meter" style="margin:12px 0"><i id="meterBar"></i></div><div class="small">Automation runs on the ESP32 and does not need Wi‑Fi or a connected phone. This access point hosts the dashboard locally and has no internet connection.</div></article>
 </section><div class="footer">CampusWatt · ESP32-hosted page at http://192.168.4.1 · Low-voltage prototype only. Sensor inputs must stay at or below 3.3 V. Do not connect this classroom prototype to mains electricity.</div></main>
 <script>
 const $=id=>document.getElementById(id);let first=true;
-async function control(kind,val){let q=kind==='auto'?'mode=auto':`mode=manual&${kind}=${val}`;await fetch('/api/control?'+q,{method:'POST'});await refresh()}
+async function control(kind,val){try{let q=kind==='auto'?'mode=auto':`mode=manual&${kind}=${val}`;let r=await fetch('/api/control?'+q,{cache:'no-store'});if(!r.ok)throw new Error('control');await refresh()}catch(e){$('net').textContent='Control failed; reconnect to ESP32 Wi-Fi'}}
 async function clearAlert(){await fetch('/api/ack',{method:'POST'});await refresh()}
 async function syncClock(){try{await fetch('/api/time?epoch='+Math.floor(Date.now()/1000)+'&tz='+new Date().getTimezoneOffset(),{method:'POST'})}catch(e){}}
 function dayLabel(k){if(k===null)return 'Session';let d=new Date((k*86400000)+(new Date().getTimezoneOffset()*60000));return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-async function refresh(){try{let r=await fetch('/api/state',{cache:'no-store'});let s=await r.json();$('roomHead').textContent=s.room+' · single-room monitor';$('net').textContent='AP clients: '+s.clients;$('occupied').textContent=s.occupied?'OCCUPIED':'VACANT';$('occupied').className='value '+(s.occupied?'ok':'');$('pir').textContent='PIR '+(s.motion?'detecting motion':'clear')+' · auto off delay 8 s';$('brightness').textContent=s.dark?'DARK':'BRIGHT';$('brightness').className='value '+(s.dark?'warn':'');$('ldr').textContent=s.ldr;$('ldrd').textContent=s.ldrd;$('power').textContent=s.meter?' '+s.power.toFixed(2)+' W':'—';$('voltage').textContent=s.meter?s.voltage.toFixed(2):'—';$('current').textContent=s.meter?s.current.toFixed(3):'—';$('today').textContent=s.todayWh.toFixed(2);$('cost').textContent=s.cost.toFixed(2);$('light').textContent=s.light?'ON':'OFF';$('light').className=s.light?'ok':'muted';$('fan').textContent=s.fan?'ON':'OFF';$('fan').className=s.fan?'ok':'muted';$('mode').textContent=s.manual?'MANUAL':'AUTO';$('autoBtn').classList.toggle('active',!s.manual);$('clients').textContent=s.clients;$('meterStatus').textContent=s.meter?'INA219 detected · energy total '+s.totalWh.toFixed(2)+' Wh · tariff ₹'+s.rate.toFixed(2)+'/kWh':'INA219 not detected; sensor automation is still running, but energy and cost cannot be measured.';$('meterBar').style.width=Math.min(100,(s.power/Math.max(1,s.alertW))*100)+'%';$('alert').style.display=s.alert?'block':'none';$('alertText').textContent=s.alertText;
-let rows='';for(let i=s.days.length-1;i>=0;i--){let d=s.days[i];rows+=`<tr><td>${d.label}</td><td>${d.wh.toFixed(2)} Wh</td><td>₹${(d.wh*s.rate/1000).toFixed(2)}</td></tr>`}$('records').innerHTML=rows||'<tr><td colspan="3">No daily readings recorded yet</td></tr>';
-if(first){$('roomInput').value=s.room;$('rate').value=s.rate;$('threshold').value=s.threshold;$('direction').value=s.darkLow?'1':'0';$('alertW').value=s.alertW;$('alertA').value=s.alertA;first=false}
-}catch(e){$('net').textContent='Reconnecting to ESP32…'}}
+async function refresh(){try{let r=await fetch('/api/state',{cache:'no-store'});let s=await r.json();$('roomHead').textContent=s.room+' · single-room monitor';$('net').textContent='AP clients: '+s.clients;$('occupied').textContent=s.occupied?'OCCUPIED':'VACANT';$('occupied').className='value '+(s.occupied?'ok':'');$('pir').textContent='PIR '+(s.motion?'detecting motion':'clear')+' · auto off delay 8 s';$('brightness').textContent=s.dark?'DARK':'BRIGHT';$('brightness').className='value '+(s.dark?'warn':'');$('ldr').textContent=s.ldr;$('ldrd').textContent=s.ldrd;$('power').textContent=s.meter?' '+s.power.toFixed(2)+' W':'—';$('voltage').textContent=s.meter?s.voltage.toFixed(2):'—';$('current').textContent=s.meter?s.current.toFixed(3):'—';$('today').textContent=s.todayWh.toFixed(4);$('cost').textContent=s.cost.toFixed(6);$('light').textContent=s.light?'ON':'OFF';$('light').className=s.light?'ok':'muted';$('fan').textContent=s.fan?'ON':'OFF';$('fan').className=s.fan?'ok':'muted';$('mode').textContent=s.manual?'MANUAL':'AUTO';$('autoBtn').classList.toggle('active',!s.manual);$('clients').textContent=s.clients;$('meterStatus').textContent=s.meter?'INA219 detected · energy total '+s.totalWh.toFixed(4)+' Wh · tariff ₹'+s.rate.toFixed(2)+'/kWh':'INA219 not detected; sensor automation is still running, but energy and cost cannot be measured.';$('meterBar').style.width=Math.min(100,(s.power/Math.max(1,s.alertW))*100)+'%';$('alert').style.display=s.alert?'block':'none';$('alertText').textContent=s.alertText;
+let rows='';for(let i=s.days.length-1;i>=0;i--){let d=s.days[i];rows+=`<tr><td>${dayLabel(d.key)}</td><td>${d.wh.toFixed(4)} Wh</td><td>₹${(d.wh*s.rate/1000).toFixed(6)}</td></tr>`}$('records').innerHTML=rows||'<tr><td colspan="3">No daily readings recorded yet</td></tr>';
+if(first){$('roomInput').value=s.room;$('rate').value=s.rate;$('threshold').value=s.threshold;$('direction').value=s.darkLow?'1':'0';$('relayLow').value=s.relayLow?'1':'0';$('fanLow').value=s.fanLow?'1':'0';$('alertW').value=s.alertW;$('alertA').value=s.alertA;first=false}
+}catch(e){$('net').textContent='Dashboard connection lost; reconnect to ESP32 Wi-Fi'}}
 $('settings').addEventListener('submit',async e=>{e.preventDefault();let p=new URLSearchParams(new FormData(e.target));await fetch('/api/settings?'+p.toString(),{method:'POST'});first=true;await refresh()});
 syncClock();setInterval(syncClock,60000);refresh();setInterval(refresh,2000);
 </script></body></html>
@@ -160,7 +164,9 @@ void saveSettings() {
   preferences.putString("roomName", roomName);
   preferences.putFloat("rateRsKwh", tariffRsPerKwh);
   preferences.putInt("darkThreshold", ldrDarkThreshold);
-  preferences.putBool("darkIsLow", ldrDarkIsLow);
+  preferences.putBool("darkLowV2", ldrDarkIsLow);
+  preferences.putBool("relayLow", relayActiveLow);
+  preferences.putBool("fanLow", fanActiveLow);
   preferences.putFloat("alertPowerW", alertPowerLimitW);
   preferences.putFloat("alertCurrentA", alertCurrentLimitA);
 }
@@ -182,7 +188,10 @@ void loadPersistentData() {
   if (savedRoom.length() > 0) strlcpy(roomName, savedRoom.c_str(), sizeof(roomName));
   tariffRsPerKwh = preferences.getFloat("rateRsKwh", 8.0f);
   ldrDarkThreshold = preferences.getInt("darkThreshold", 2200);
-  ldrDarkIsLow = preferences.getBool("darkIsLow", true);
+  // Ignore the older setting key so this board gets the corrected LDR direction.
+  ldrDarkIsLow = preferences.getBool("darkLowV2", false);
+  relayActiveLow = preferences.getBool("relayLow", RELAY_ACTIVE_LOW_DEFAULT);
+  fanActiveLow = preferences.getBool("fanLow", FAN_ACTIVE_LOW_DEFAULT);
   alertPowerLimitW = preferences.getFloat("alertPowerW", 25.0f);
   alertCurrentLimitA = preferences.getFloat("alertCurrentA", 2.5f);
   totalEnergyWh = preferences.getFloat("totalWh", 0.0f);
@@ -259,12 +268,14 @@ void sendState() {
   json += ",\"voltage\":" + String(busVoltageV, 3);
   json += ",\"current\":" + String(currentMa / 1000.0f, 4);
   json += ",\"power\":" + String(powerW, 3);
-  json += ",\"todayWh\":" + String(todayEnergyWh(), 3);
-  json += ",\"totalWh\":" + String(totalEnergyWh, 3);
-  json += ",\"cost\":" + String(todayEnergyWh() * tariffRsPerKwh / 1000.0f, 3);
+  json += ",\"todayWh\":" + String(todayEnergyWh(), 4);
+  json += ",\"totalWh\":" + String(totalEnergyWh, 4);
+  json += ",\"cost\":" + String(todayEnergyWh() * tariffRsPerKwh / 1000.0f, 6);
   json += ",\"rate\":" + String(tariffRsPerKwh, 2);
   json += ",\"threshold\":" + String(ldrDarkThreshold);
   json += ",\"darkLow\":" + String(ldrDarkIsLow ? "true" : "false");
+  json += ",\"relayLow\":" + String(relayActiveLow ? "true" : "false");
+  json += ",\"fanLow\":" + String(fanActiveLow ? "true" : "false");
   json += ",\"alertW\":" + String(alertPowerLimitW, 2);
   json += ",\"alertA\":" + String(alertCurrentLimitA, 2);
   json += ",\"alert\":" + String(alertActive ? "true" : "false");
@@ -276,11 +287,11 @@ void sendState() {
     if (!first) json += ',';
     first = false;
     json += "{\"key\":" + String(history[i].dayKey);
-    json += ",\"wh\":" + String(history[i].wattHours, 3) + "}";
+    json += ",\"wh\":" + String(history[i].wattHours, 4) + "}";
   }
   if (!clockSynced && unsyncedEnergyWh > 0.0f) {
     if (!first) json += ',';
-    json += "{\"key\":null,\"wh\":" + String(unsyncedEnergyWh, 3) + "}";
+    json += "{\"key\":null,\"wh\":" + String(unsyncedEnergyWh, 4) + "}";
   }
   json += "]}";
   server.sendHeader("Cache-Control", "no-store");
@@ -291,10 +302,16 @@ void updateManualControl() {
   if (server.arg("mode") == "auto") {
     manualMode = false;
   } else {
+    if (!manualMode) {
+      // Preserve the other load's current automatic state when manual mode starts.
+      manualLight = lightOutput;
+      manualFan = fanOutput;
+    }
     manualMode = true;
     if (server.hasArg("light")) manualLight = server.arg("light") == "1";
     if (server.hasArg("fan")) manualFan = server.arg("fan") == "1";
   }
+  runAutomation(millis()); // Apply the selected mode and outputs immediately.
   server.send(204, "text/plain", "");
 }
 
@@ -309,6 +326,8 @@ void updateSettings() {
   if (server.hasArg("rate")) tariffRsPerKwh = constrain(server.arg("rate").toFloat(), 0.0f, 10000.0f);
   if (server.hasArg("threshold")) ldrDarkThreshold = constrain(server.arg("threshold").toInt(), 0, 4095);
   if (server.hasArg("darkLow")) ldrDarkIsLow = server.arg("darkLow") == "1";
+  if (server.hasArg("relayLow")) relayActiveLow = server.arg("relayLow") == "1";
+  if (server.hasArg("fanLow")) fanActiveLow = server.arg("fanLow") == "1";
   if (server.hasArg("alertW")) alertPowerLimitW = constrain(server.arg("alertW").toFloat(), 0.1f, 1000.0f);
   if (server.hasArg("alertA")) alertCurrentLimitA = constrain(server.arg("alertA").toFloat(), 0.01f, 10.0f);
   saveSettings();
@@ -371,7 +390,7 @@ void runAutomation(unsigned long now) {
     fanOutput = roomOccupied;
   }
   setRelay(lightOutput);
-  digitalWrite(PIN_FAN_MOSFET, fanOutput ? HIGH : LOW);
+  digitalWrite(PIN_FAN_MOSFET, (fanOutput == fanActiveLow) ? LOW : HIGH);
 }
 
 void updateMeterAndEnergy(unsigned long now) {
@@ -448,6 +467,7 @@ void setupWebPortal() {
   dnsServer.start(53, "*", AP_IP);
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", DASHBOARD_HTML); });
   server.on("/api/state", HTTP_GET, sendState);
+  server.on("/api/control", HTTP_GET, updateManualControl);
   server.on("/api/control", HTTP_POST, updateManualControl);
   server.on("/api/settings", HTTP_POST, updateSettings);
   server.on("/api/ack", HTTP_POST, acknowledgeAlert);
@@ -472,13 +492,13 @@ void setup() {
   delay(200);
   pinMode(PIN_PIR, INPUT);
   pinMode(PIN_LDR_DO, INPUT);
+  loadPersistentData();
   digitalWrite(PIN_RELAY, relayActiveLow ? HIGH : LOW);
-  digitalWrite(PIN_FAN_MOSFET, LOW);
+  digitalWrite(PIN_FAN_MOSFET, fanActiveLow ? HIGH : LOW);
   pinMode(PIN_RELAY, OUTPUT);
   pinMode(PIN_FAN_MOSFET, OUTPUT);
   analogReadResolution(12);
 
-  loadPersistentData();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   oledAvailable = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   ina219Available = ina219.begin();
