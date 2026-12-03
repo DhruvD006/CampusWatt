@@ -1,21 +1,38 @@
-# Upload CampusWatt with Arduino IDE
+# CampusWatt: Arduino IDE and ESP32 dashboard
 
-This folder contains source code for Arduino IDE. Arduino IDE compiles it on your computer and uploads the resulting program to the ESP32 over USB; no ESP-IDF build is needed for this upload path.
+The Arduino sketch runs on an ESP32 DevKit V1 and hosts the dashboard on the ESP32 itself. It does not need a cloud service or a running computer. The controller keeps reading the PIR and LDR and controlling the loads if Wi-Fi clients disconnect.
 
-## Files
+This setup is for **one classroom room**. The room name, energy history, and cost are stored on this ESP32. A separate ESP32 and meter would be needed to independently monitor another room.
 
-- Open `arduino/CampusWatt/CampusWatt.ino` in Arduino IDE.
+## What it includes
 
-## Arduino IDE setup
+- Automatic light control from PIR occupancy and LDR brightness, with an eight-second vacancy delay.
+- Automatic fan control from PIR occupancy.
+- INA219 voltage/current/power readings, accumulated watt-hours, daily records for up to seven days, and an estimated cost at the configured tariff. Values are available only when the INA219 is connected and reading correctly.
+- An SSD1306 OLED summary.
+- Abnormal-use alert when power or current stays above its configured limit for three sensor samples. The dashboard can acknowledge the alert.
+- Web controls for AUTO or manual light/fan operation. Manual settings remain until AUTO is selected.
+- Room name, tariff, LDR threshold/direction, and alert-limit settings saved in ESP32 non-volatile storage.
+- A local Wi-Fi access point and captive-portal DNS/HTTP handling. The ESP32 serves the dashboard from its flash; no separate web server is needed.
 
-1. Install the Espressif **esp32** board package in Boards Manager if it is not already installed.
-2. In Library Manager, install **Adafruit GFX Library**, **Adafruit SSD1306**, and **Adafruit INA219**.
-3. Open `arduino/CampusWatt/CampusWatt.ino`.
-4. Select **Tools → Board → esp32 → DOIT ESP32 DEVKIT V1** (a compatible ESP32 Dev Module selection also works for many DevKit V1 boards).
-5. Select the COM port for the ESP32, then click **Upload**. If upload waits at “Connecting…”, hold the board's **BOOT** button until writing starts.
-6. Open Serial Monitor at **115200 baud** to see sensor readings and status.
+## Arduino IDE setup and upload
 
-## Pin map used by the sketch
+1. Install the Espressif **esp32** board package through Arduino IDE Boards Manager.
+2. In Library Manager, install **Adafruit GFX Library**, **Adafruit SSD1306**, and **Adafruit INA219**. `DNSServer`, `WebServer`, `WiFi`, and `Preferences` are included with the ESP32 board package.
+3. Open `arduino/CampusWatt/CampusWatt.ino` in Arduino IDE.
+4. Select **Tools → Board → esp32 → DOIT ESP32 DEVKIT V1** (or a compatible **ESP32 Dev Module** entry), then choose the ESP32's COM port.
+5. Click **Upload**. If upload remains at “Connecting…”, hold the board's **BOOT** button until writing begins.
+6. Open Serial Monitor at **115200 baud**. Startup prints the AP name, password, and dashboard address.
+
+## Connect to the dashboard
+
+1. On a phone or computer, join Wi-Fi **CampusWatt-Classroom**. The example password in the sketch is **CampusWatt1**; change `AP_PASSWORD` before sharing the prototype.
+2. The ESP32 runs a captive-portal DNS service and redirects HTTP requests to the dashboard. A phone may open its sign-in/captive-network window automatically. If it does not, open **http://192.168.4.1/** in a browser.
+3. If the phone says the network has no internet, choose the option to stay connected. This access point is local-only; it does not provide internet.
+
+Captive-portal popups depend on the phone/computer operating system. The fixed local address above is the fallback and works while connected to this ESP32 access point.
+
+## Pin map
 
 | ESP32 pin | Connection |
 | --- | --- |
@@ -23,19 +40,25 @@ This folder contains source code for Arduino IDE. Arduino IDE compiles it on you
 | GPIO22 | INA219 SCL and OLED SCL |
 | GPIO27 | PIR OUT |
 | GPIO34 | LDR AO (analog) |
-| GPIO35 | LDR DO (optional digital threshold output) |
+| GPIO35 | LDR DO (optional comparator output; input only) |
 | GPIO25 | Relay module IN |
 | GPIO26 | MOSFET module IN/SIG |
 
-The sketch uses GPIO21/22 for both I²C devices. It shows voltage/current/power from the INA219 when that sensor is detected, and continues the motion/light control if the INA219 or OLED is absent.
+The INA219 and OLED share the I²C bus. The INA219 must be in series with the low-voltage load supply to measure the loads. It will not measure anything if it is only connected to SDA/SCL and logic power.
 
-## Settings to check for your modules
+## Settings and operation
 
-- `LDR_DARK_THRESHOLD` and `LDR_DARK_IS_LOW`: compare the GPIO34 readings in bright and dark conditions in Serial Monitor, then set the threshold between those readings. Some LDR modules make AO rise in darkness; others make it fall.
-- `RELAY_ACTIVE_LOW`: most relay boards switch on with a LOW input. Change this to `false` if your relay board switches on with HIGH.
-- The controller turns the relay/light on only when motion is present (or was seen within the last eight seconds) and the room is dark. It turns the fan MOSFET on while occupied.
-- GPIO35 is input-only on the ESP32 and is used only to report the optional LDR DO level. Do not use it as an output.
+- Use Serial Monitor's `LDR_AO`/web dashboard reading in bright and dark conditions. Set the dashboard's threshold between the readings and choose whether AO rises or falls in darkness.
+- Most relay boards are active-low. If yours is active-high, change `RELAY_ACTIVE_LOW_DEFAULT` to `false` in the sketch before upload.
+- The dashboard starts in AUTO. In AUTO, the light relay is on only while the room is occupied and dark; the fan MOSFET is on while occupied. Use the controls to switch to manual mode; press AUTO to resume sensor control.
+- The dashboard's browser supplies the ESP32's local date/time. The ESP32 keeps time and stores daily watt-hour totals in NVS; after a long power-off, the browser syncs the clock again when the dashboard is opened.
+- Estimated cost is `energy in kWh × configured rate`. It is an estimate for the monitored low-voltage circuit, not a utility bill reading.
+- The alert limits are adjustable on the dashboard. The alert needs three consecutive samples over the selected power or current limit.
 
-## Low-voltage wiring notes
+## Wokwi note
 
-Use the agreed low-voltage DC wiring only. Keep all grounds common, power each module only within its rated voltage, and make sure ESP32 input signals never exceed 3.3 V. GPIO34 and GPIO35 have no internal pull-up/down resistors. Do not connect this prototype directly to mains power; have a teacher or qualified adult check the wiring before powering the loads.
+`main/main.c` and `wokwi.toml` are the separate ESP-IDF/Wokwi sensor-and-output simulation project. The complete hosted dashboard and energy-history features are in the Arduino sketch above. Wokwi's current diagram does not emulate a phone joining the ESP32 access point or a physical INA219 measurement.
+
+## Low-voltage safety
+
+Keep the ESP32 GPIO signals at or below **3.3 V**. GPIO34 and GPIO35 are input-only and have no internal pull-up/down resistors. Use a low-voltage DC supply rated for the relay, MOSFET, fan, and loads, with a shared ground where required. Do not connect this prototype directly to mains electricity; have a teacher or qualified adult check the wiring before powering it.

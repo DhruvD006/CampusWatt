@@ -48,7 +48,8 @@ void app_main(void)
     };
     ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, LDR_AO_CHANNEL, &channel_config));
 
-    TickType_t last_motion = xTaskGetTickCount();
+    TickType_t last_motion = 0;
+    bool has_seen_motion = false;
     bool relay_on = false;
     bool fan_on = false;
     ESP_LOGI(TAG, "Simulation ready. PIR=GPIO27, LDR AO=GPIO34, D0=GPIO35");
@@ -60,10 +61,12 @@ void app_main(void)
         const bool daylight = light_raw >= DAYLIGHT_THRESHOLD;
         if (motion) {
             last_motion = xTaskGetTickCount();
+            has_seen_motion = true;
         }
 
         const bool occupied = motion ||
-            (xTaskGetTickCount() - last_motion) < pdMS_TO_TICKS(VACANCY_DELAY_MS);
+            (has_seen_motion &&
+             (xTaskGetTickCount() - last_motion) < pdMS_TO_TICKS(VACANCY_DELAY_MS));
         relay_on = occupied && !daylight;
         fan_on = occupied;
 
