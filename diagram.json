@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "author": "CampusWatt",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "id": "esp",
+      "type": "wokwi-esp32-devkit-v1",
+      "left": 420,
+      "top": 170,
+      "attrs": {}
+    },
+    {
+      "id": "pir",
+      "type": "wokwi-pir-motion-sensor",
+      "left": 70,
+      "top": 105,
+      "attrs": {}
+    },
+    {
+      "id": "ldr",
+      "type": "wokwi-photoresistor-sensor",
+      "left": 70,
+      "top": 305,
+      "attrs": {
+        "lux": "500",
+        "threshold": "2.5"
+      }
+    },
+    {
+      "id": "oled",
+      "type": "board-ssd1306",
+      "left": 840,
+      "top": 95,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "id": "relay",
+      "type": "wokwi-relay-module",
+      "left": 850,
+      "top": 345,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "wokwi-led",
+      "left": 1120,
+      "top": 390,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "fanproxy",
+      "type": "wokwi-led",
+      "left": 1120,
+      "top": 610,
+      "attrs": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "inaNote",
+      "type": "wokwi-text",
+      "left": 40,
+      "top": 540,
+      "attrs": {
+        "text": "INA219 METER\nWokwi has no built-in INA219 model.\nFor this run, current/power is a labeled proxy,\nnot a live INA219 measurement.",
+        "color": "#27333A",
+        "fontSize": "18"
+      }
+    },
+    {
+      "id": "mosNote",
+      "type": "wokwi-text",
+      "left": 830,
+      "top": 620,
+      "attrs": {
+        "text": "MOSFET + 5V FAN\nBlue LED is an on/off indicator proxy.\nThe MOSFET/fan electrical model is not simulated.",
+        "color": "#27333A",
+        "fontSize": "18"
+      }
+    },
+    {
+      "id": "loadLabel",
+      "type": "wokwi-text",
+      "left": 1100,
+      "top": 350,
+      "attrs": {
+        "text": "Model LED load",
+        "color": "#27333A",
+        "fontSize": "16"
+      }
+    },
+    {
+      "id": "fanLabel",
+      "type": "wokwi-text",
+      "left": 1100,
+      "top": 570,
+      "attrs": {
+        "text": "Fan state indicator",
+        "color": "#27333A",
+        "fontSize": "16"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pir:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pir:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pir:OUT",
+      "esp:D27",
+      "blue",
+      []
+    ],
+    [
+      "ldr:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ldr:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ldr:AO",
+      "esp:D34",
+      "purple",
+      []
+    ],
+    [
+      "ldr:DO",
+      "esp:D35",
+      "orange",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:D21",
+      "green",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:D22",
+      "yellow",
+      []
+    ],
+    [
+      "relay:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "relay:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "relay:IN",
+      "esp:D25",
+      "blue",
+      []
+    ],
+    [
+      "esp:D26",
+      "fanproxy:A",
+      "green",
+      []
+    ],
+    [
+      "fanproxy:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "relay:NO",
+      "lamp:A",
+      "red",
+      []
+    ],
+    [
+      "lamp:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:VIN",
+      "relay:COM",
+      "red",
+      []
+    ]
+  ]
+}
+
