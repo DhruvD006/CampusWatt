@@ -1,123 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-<defs><style>
-text{font-family:Arial,sans-serif;fill:#344047}.title{font-size:32px;font-weight:700}.subtitle{font-size:18px}.tag{font-size:14px;font-weight:700}.name{font-size:19px;font-weight:700}.pin{font-size:14px;font-weight:700}.note{font-size:14px}
-.wire{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
-.red{stroke:#e3483e}.black{stroke:#242424}.blue{stroke:#138aca}.purple{stroke:#b72fc1}.yellow{stroke:#d9ae00}.green{stroke:#269c56}.orange{stroke:#e67d17}
-.mod{stroke:#566b70;stroke-width:3}.small{font-size:13px}
-</style></defs>
-<rect width="1600" height="1000" fill="#f7f5eb"/>
-<text x="48" y="49" class="title">CampusWatt 2.0 · Classroom prototype</text>
-<text x="49" y="79" class="subtitle">ESP32 DevKit V1 · clear connection map · low-voltage 5 V DC model</text>
-
-<!-- Module groups around central board -->
-<!-- PIR -->
-<text x="78" y="145" class="name">PIR motion sensor</text>
-<rect x="85" y="168" width="190" height="110" rx="22" fill="#e9cf8e" class="mod"/>
-<circle cx="180" cy="216" r="33" fill="#f5e7bd" stroke="#917f54" stroke-width="3"/>
-<text x="91" y="298" class="pin">VCC · OUT · GND</text>
-<!-- LDR -->
-<text x="48" y="390" class="name">LDR sensor module</text>
-<rect x="45" y="410" width="250" height="132" rx="14" fill="#4e9a80" class="mod"/>
-<circle cx="112" cy="462" r="27" fill="#d9d5a1" stroke="#344" stroke-width="3"/>
-<circle cx="112" cy="462" r="12" fill="#b7b68e"/>
-<text x="158" y="445" class="pin">AO</text><text x="203" y="445" class="pin">DO</text>
-<text x="158" y="480" class="pin">VCC</text><text x="203" y="480" class="pin">GND</text>
-<text x="57" y="563" class="small">A0 analog · D0 threshold output</text>
-<!-- INA -->
-<text x="50" y="645" class="name">INA219 meter</text>
-<rect x="45" y="665" width="280" height="190" rx="16" fill="#b4517a" class="mod"/>
-<text x="64" y="700" class="pin">Logic header</text>
-<text x="64" y="729" class="small">VCC · GND · SDA · SCL</text>
-<text x="64" y="778" class="pin">Load terminals</text>
-<text x="64" y="808" class="small">VIN+  ← 5 V supply +</text>
-<text x="64" y="835" class="small">VIN−  → metered load bus</text>
-<!-- ESP board center -->
-<rect x="590" y="138" width="420" height="690" rx="35" fill="#17252b" stroke="#68777a" stroke-width="5"/>
-<rect x="685" y="234" width="230" height="310" rx="22" fill="#9ca7a6" stroke="#516166" stroke-width="5"/>
-<text x="650" y="120" class="name">ESP32 DevKit V1 · ESP-WROOM-32</text>
-<text x="704" y="385" class="name">ESP32</text>
-<!-- left pin labels -->
-<text x="606" y="207" class="pin" fill="#fff">3V3</text>
-<text x="606" y="307" class="pin" fill="#fff">GPIO27</text>
-<text x="606" y="407" class="pin" fill="#fff">GPIO34</text>
-<text x="606" y="457" class="pin" fill="#fff">GPIO35</text>
-<text x="606" y="720" class="pin" fill="#fff">GND</text>
-<!-- right pins -->
-<text x="919" y="207" class="pin" fill="#fff">GPIO21 SDA</text>
-<text x="919" y="257" class="pin" fill="#fff">GPIO22 SCL</text>
-<text x="919" y="357" class="pin" fill="#fff">GPIO25</text>
-<text x="919" y="407" class="pin" fill="#fff">GPIO26</text>
-<text x="919" y="720" class="pin" fill="#fff">GND</text>
-<text x="732" y="780" class="small" fill="#fff">USB powers DevKit</text>
-<!-- OLED -->
-<text x="1272" y="140" class="name">0.96 in I²C OLED</text>
-<rect x="1260" y="163" width="270" height="164" rx="16" fill="#2380a9" class="mod"/>
-<rect x="1285" y="185" width="220" height="103" rx="5" fill="#17272c"/>
-<text x="1280" y="316" class="small" fill="#fff">GND · VCC · SCL · SDA</text>
-<!-- relay -->
-<text x="1240" y="414" class="name">5 V relay module</text>
-<rect x="1245" y="435" width="285" height="140" rx="15" fill="#48717a" class="mod"/>
-<text x="1270" y="475" class="pin">Logic: IN · VCC · GND</text>
-<text x="1270" y="517" class="pin">Contacts: COM · NO · NC</text>
-<text x="1270" y="550" class="small">COM and NO switch LED +</text>
-<!-- LED -->
-<text x="1463" y="627" class="name">LED load</text>
-<path d="M1500 647 v82" stroke="#d83c34" stroke-width="28" stroke-linecap="round"/>
-<path d="M1487 739 h26 l-13 29z" fill="#a9322d"/>
-<rect x="1490" y="782" width="20" height="62" rx="5" fill="#d8bd87" stroke="#6c5d42" stroke-width="3"/>
-<text x="1440" y="869" class="small">5 V LED module</text>
-<!-- mosfet/fan -->
-<text x="1185" y="685" class="name">MOSFET module</text>
-<rect x="1185" y="704" width="250" height="124" rx="15" fill="#56845b" class="mod"/>
-<text x="1207" y="746" class="pin">IN/SIG · V+ · GND</text>
-<text x="1207" y="782" class="pin">Drain/OUT− · Source/GND</text>
-<text x="1225" y="870" class="name">5 V DC fan</text>
-<circle cx="1310" cy="916" r="31" fill="#d8e1e2" stroke="#657579" stroke-width="3"/>
-<path d="M1310 916 C1284 890 1303 882 1310 916 C1338 891 1345 910 1310 916 C1337 943 1318 950 1310 916 C1281 943 1273 923 1310 916" fill="#82999e"/>
-
-<!-- 5V source -->
-<text x="50" y="904" class="name">Current-limited 5 V DC supply</text>
-<rect x="52" y="921" width="250" height="56" rx="10" fill="#e1e6e5" class="mod"/>
-<text x="76" y="956" class="pin">+5 V (red) · GND (black)</text>
-<!-- traces: GPIO signals -->
-<path d="M590 307 H520 V300 H275" class="wire blue"/>
-<path d="M590 407 H500 V445 H295" class="wire purple"/>
-<path d="M590 457 H470 V500 H295" class="wire orange"/>
-<!-- i2c bus to INA, OLED -->
-<path d="M1010 207 H1080 V180 H1215 V300 H1260" class="wire purple"/>
-<path d="M1010 257 H1110 V198 H1235 V300 H1260" class="wire yellow"/>
-<path d="M1080 180 V615 H325 V728" class="wire purple"/>
-<path d="M1110 198 V630 H345 V728" class="wire yellow"/>
-<!-- control wires -->
-<path d="M1010 357 H1085 V457 H1245" class="wire blue"/>
-<path d="M1010 407 H1140 V730 H1185" class="wire green"/>
-<!-- power logic -->
-<path d="M590 207 H550 V580 H375 V728 H325" class="wire red"/>
-<path d="M1010 720 H1050 V600 H1180 V500 H1245" class="wire black"/>
-<path d="M1050 600 H1160 V790 H1185" class="wire black"/>
-<!-- metered 5V loads -->
-<path d="M302 949 H390 V850 H325" class="wire red"/>
-<path d="M325 808 H390 V875 H1150 V545 H1245" class="wire red"/>
-<path d="M1150 545 H1200 V630 H1487" class="wire red"/>
-<path d="M1150 545 V680 H1165 V760 H1185" class="wire red"/>
-<path d="M1435 760 H1460 V917 H1341" class="wire black"/>
-<!-- ground source to ESP -->
-<path d="M52 949 H32 V990 H1050 V720 H1010" class="wire black"/>
-<path d="M1050 990 V600 H1180 V500 H1245" class="wire black"/>
-<path d="M1050 990 H1160 V790 H1185" class="wire black"/>
-<path d="M390 949 V990" class="wire black"/>
-
-<!-- endpoint tags and legend -->
-<g>
-<circle cx="590" cy="307" r="7" fill="#138aca"/><circle cx="275" cy="300" r="7" fill="#138aca"/>
-<circle cx="590" cy="407" r="7" fill="#b72fc1"/><circle cx="295" cy="445" r="7" fill="#b72fc1"/>
-<circle cx="590" cy="457" r="7" fill="#e67d17"/><circle cx="295" cy="500" r="7" fill="#e67d17"/>
-</g>
-<rect x="415" y="866" width="690" height="100" rx="12" fill="#fff" stroke="#b8b29f" stroke-width="2"/>
-<text x="435" y="894" class="pin">Wire key</text>
-<text x="435" y="923" class="small">Red = +5 V · Black = GND · Blue = PIR / relay control · Purple = SDA / LDR A0 · Yellow = SCL</text>
-<text x="435" y="949" class="small">Orange = LDR D0 · Green = fan MOSFET control · I²C devices share GPIO21/22</text>
-<rect x="1130" y="925" width="425" height="55" rx="10" fill="#fff4d8" stroke="#c7a95a"/>
-<text x="1147" y="948" class="small">LDR module VCC → 3V3, GND → common;</text><text x="1147" y="968" class="small">A0→GPIO34, D0→GPIO35. Check output ≤3.3 V.</text>
-<text x="45" y="996" class="small">Check your exact module pin labels and voltage ratings before wiring. Keep external +5 V away from the ESP32 USB/5V pin. Adult/lab-supervisor review before power.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040"><title>CampusWatt wiring diagram</title><style>text{font-family:Segoe UI,Arial,sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style><rect width="1400" height="1040" fill="#faf8f0"/>
+<text x="45" y="56" font-size="38" fill="#233539" font-weight="700">CampusWatt</text>
+<text x="278" y="55" font-size="28" fill="#20343a" font-weight="500">Classroom prototype wiring</text>
+<text x="45" y="92" font-size="17" fill="#20343a" font-weight="500">Match the printed pin names. Module terminals are arranged for readability. Matching rail names are electrically connected.</text>
+<rect x="45" y="146" width="288" height="120" rx="10" fill="#235a58"/>
+<text x="66" y="179" font-size="21" fill="white" font-weight="700">PIR motion sensor</text>
+<text x="66" y="211" font-size="15" fill="white" font-weight="500">VCC → PIR-rated supply</text>
+<text x="66" y="239" font-size="15" fill="white" font-weight="500">GND → common ground</text>
+<text x="285" y="207" font-size="16" fill="white" font-weight="500">OUT</text>
+<rect x="45" y="302" width="288" height="156" rx="10" fill="#235a58"/>
+<text x="66" y="337" font-size="21" fill="white" font-weight="700">LDR module</text>
+<text x="66" y="374" font-size="16" fill="white" font-weight="500">VCC → 3V3*</text>
+<text x="66" y="412" font-size="16" fill="white" font-weight="500">GND → common ground</text>
+<text x="292" y="374" font-size="17" fill="white" font-weight="500">A0</text>
+<text x="292" y="417" font-size="17" fill="white" font-weight="500">D0</text>
+<rect x="523" y="132" width="325" height="491" rx="20" fill="#202d33"/>
+<text x="548" y="168" font-size="25" fill="white" font-weight="700">ESP32 DevKit V1</text>
+<rect x="626" y="228" width="116" height="103" rx="10" fill="#b7c5c5"/>
+<text x="639" y="275" font-size="22" fill="#20343a" font-weight="500">ESP32</text>
+<text x="633" y="302" font-size="15" fill="#20343a" font-weight="500">WROOM-32</text>
+<rect x="652" y="597" width="69" height="31" rx="4" fill="#9ba6a8"/>
+<text x="633" y="579" font-size="17" fill="white" font-weight="500">USB power</text>
+<text x="541" y="207" font-size="17" fill="white" font-weight="500">D27</text>
+<path d="M333 201 H523" stroke="#216fad" stroke-width="4" fill="none" />
+<circle cx="523" cy="201" r="5" fill="#216fad"/>
+<text x="541" y="374" font-size="17" fill="white" font-weight="500">D34</text>
+<path d="M333 368 H523" stroke="#7e42a5" stroke-width="4" fill="none" />
+<circle cx="523" cy="368" r="5" fill="#7e42a5"/>
+<text x="541" y="417" font-size="17" fill="white" font-weight="500">D35</text>
+<path d="M333 411 H523" stroke="#a66912" stroke-width="4" fill="none" stroke-dasharray="9 7"/>
+<circle cx="523" cy="411" r="5" fill="#a66912"/>
+<text x="356" y="435" font-size="15" fill="#20343a" font-weight="500">optional threshold</text>
+<rect x="1110" y="141" width="246" height="130" rx="10" fill="#28536e"/>
+<text x="1126" y="169" font-size="20" fill="white" font-weight="700">OLED display</text>
+<text x="1126" y="197" font-size="15" fill="white" font-weight="500">SDA</text>
+<text x="1126" y="226" font-size="15" fill="white" font-weight="500">SCL</text>
+<text x="1126" y="254" font-size="15" fill="white" font-weight="500">VCC → 3V3*   GND → GND</text>
+<rect x="1110" y="304" width="246" height="130" rx="10" fill="#28536e"/>
+<text x="1126" y="332" font-size="20" fill="white" font-weight="700">INA219 logic header</text>
+<text x="1126" y="360" font-size="15" fill="white" font-weight="500">SDA</text>
+<text x="1126" y="389" font-size="15" fill="white" font-weight="500">SCL</text>
+<text x="1126" y="417" font-size="15" fill="white" font-weight="500">VCC → 3V3*   GND → GND</text>
+<text x="792" y="197" font-size="16" fill="white" font-weight="500">D21</text>
+<circle cx="848" cy="191" r="5" fill="#087d76"/>
+<text x="792" y="226" font-size="16" fill="white" font-weight="500">D22</text>
+<circle cx="848" cy="220" r="5" fill="#a66912"/>
+<text x="792" y="487" font-size="16" fill="white" font-weight="500">D25</text>
+<circle cx="848" cy="481" r="5" fill="#216fad"/>
+<text x="792" y="570" font-size="16" fill="white" font-weight="500">D26</text>
+<circle cx="848" cy="564" r="5" fill="#7e42a5"/>
+<path d="M848 191 H1110" stroke="#087d76" stroke-width="4" fill="none" />
+<path d="M954 191 V354 H1110" stroke="#087d76" stroke-width="4" fill="none" />
+<circle cx="954" cy="191" r="5" fill="#087d76"/>
+<path d="M848 220 H1110" stroke="#faf8f0" stroke-width="11" fill="none" />
+<path d="M848 220 H1110" stroke="#a66912" stroke-width="4" fill="none" />
+<path d="M902 220 V383 H1110" stroke="#a66912" stroke-width="4" fill="none" />
+<circle cx="902" cy="220" r="5" fill="#a66912"/>
+<text x="978" y="184" font-size="14" fill="#087d76" font-weight="500">SDA</text>
+<text x="978" y="244" font-size="14" fill="#a66912" font-weight="500">SCL</text>
+<rect x="1110" y="454" width="246" height="73" rx="10" fill="#31584b"/>
+<text x="1126" y="484" font-size="19" fill="white" font-weight="700">Relay · IN</text>
+<text x="1126" y="510" font-size="15" fill="white" font-weight="500">VCC → relay-rated supply</text>
+<path d="M848 481 H1110" stroke="#216fad" stroke-width="4" fill="none" />
+<rect x="1110" y="537" width="246" height="73" rx="10" fill="#31584b"/>
+<text x="1126" y="567" font-size="19" fill="white" font-weight="700">MOSFET · IN / SIG</text>
+<text x="1126" y="593" font-size="15" fill="white" font-weight="500">Source / GND → GND</text>
+<path d="M848 564 H1110" stroke="#7e42a5" stroke-width="4" fill="none" />
+<text x="55" y="517" font-size="22" fill="#233539" font-weight="700">Power rails</text>
+<text x="55" y="546" font-size="17" fill="#20343a" font-weight="500">3V3 = ESP32 3V3 pin</text>
+<text x="55" y="574" font-size="17" fill="#20343a" font-weight="500">GND = ESP32 GND + supply negative</text>
+<text x="55" y="602" font-size="17" fill="#20343a" font-weight="500">Connect every module GND to this rail.</text>
+<text x="45" y="682" font-size="27" fill="#233539" font-weight="700">5 V load wiring</text>
+<text x="45" y="712" font-size="17" fill="#20343a" font-weight="500">Both loads draw power through the INA219. The relay switches the LED positive lead. The MOSFET switches the fan negative lead.</text>
+<rect x="45" y="780" width="155" height="70" rx="10" fill="#dce6df"/>
+<text x="57" y="808" font-size="19" fill="#233539" font-weight="700">DC supply</text>
+<text x="57" y="833" font-size="15" fill="#20343a" font-weight="500">5 V, current-limited</text>
+<rect x="275" y="780" width="187" height="70" rx="10" fill="#dce6df"/>
+<text x="287" y="808" font-size="19" fill="#233539" font-weight="700">INA219 shunt</text>
+<text x="287" y="833" font-size="15" fill="#20343a" font-weight="500">VIN+                 VIN−</text>
+<rect x="651" y="745" width="195" height="70" rx="10" fill="#dce6df"/>
+<text x="663" y="773" font-size="19" fill="#233539" font-weight="700">Relay contacts</text>
+<text x="663" y="798" font-size="15" fill="#20343a" font-weight="500">COM                   NO</text>
+<rect x="971" y="745" width="171" height="70" rx="10" fill="#dce6df"/>
+<text x="983" y="773" font-size="19" fill="#233539" font-weight="700">5 V LED module</text>
+<text x="983" y="798" font-size="15" fill="#20343a" font-weight="500">+                         −</text>
+<rect x="651" y="856" width="195" height="70" rx="10" fill="#dce6df"/>
+<text x="663" y="884" font-size="19" fill="#233539" font-weight="700">5 V fan</text>
+<text x="663" y="909" font-size="15" fill="#20343a" font-weight="500">+                              −</text>
+<rect x="971" y="856" width="214" height="70" rx="10" fill="#dce6df"/>
+<text x="983" y="884" font-size="19" fill="#233539" font-weight="700">MOSFET module</text>
+<text x="983" y="909" font-size="15" fill="#20343a" font-weight="500">Drain / OUT−       Source</text>
+<path d="M200 830 H275" stroke="#ae4335" stroke-width="4" fill="none" />
+<text x="214" y="817" font-size="15" fill="#ae4335" font-weight="500">+5 V</text>
+<path d="M462 830 H560 V795 H651" stroke="#ae4335" stroke-width="4" fill="none" />
+<path d="M560 830 V906 H651" stroke="#ae4335" stroke-width="4" fill="none" />
+<circle cx="560" cy="830" r="5" fill="#ae4335"/>
+<text x="475" y="809" font-size="14" fill="#ae4335" font-weight="500">Metered +5 V</text>
+<path d="M846 795 H971" stroke="#ae4335" stroke-width="4" fill="none" />
+<path d="M1142 795 H1235" stroke="#233539" stroke-width="4" fill="none" />
+<text x="1245" y="802" font-size="17" fill="#20343a" font-weight="500">GND</text>
+<path d="M846 906 H971" stroke="#233539" stroke-width="4" fill="none" />
+<path d="M1185 906 H1235" stroke="#233539" stroke-width="4" fill="none" />
+<text x="1245" y="913" font-size="17" fill="#20343a" font-weight="500">GND</text>
+<text x="677" y="836" font-size="15" fill="#20343a" font-weight="500">Leave NC open.</text>
+<text x="45" y="961" font-size="16" fill="#20343a" font-weight="500">MOSFET V+ → metered +5 V only if required by the module. Relay logic GND → common GND. Supply negative → common GND.</text>
+<text x="45" y="991" font-size="16" fill="#20343a" font-weight="500">* Use 3.3 V-compatible OLED and LDR boards for the 3V3 connections shown. I²C pull-ups and PIR/LDR signals must stay at or below 3.3 V.</text>
+<text x="45" y="1018" font-size="16" fill="#20343a" font-weight="500">USB powers the ESP32. Keep the external +5 V load rail separate from USB +5 V. Use relay and MOSFET inputs compatible with 3.3 V control.</text>
 </svg>
