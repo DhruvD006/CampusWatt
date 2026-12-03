@@ -1,0 +1,6 @@
+# ESP-IDF local build output and per-device configuration
+/build/
+/sdkconfig
+
+# Local VS Code / ESP-IDF extension settings
+/.vscode/
