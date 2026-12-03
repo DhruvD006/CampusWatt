@@ -41,16 +41,22 @@ Captive-portal popups depend on the phone/computer operating system. The fixed l
 | GPIO27 | PIR OUT |
 | GPIO34 | LDR AO (analog) |
 | GPIO35 | LDR DO (optional comparator output; input only) |
-| GPIO25 | Relay module IN |
-| GPIO26 | MOSFET module IN/SIG |
+| GPIO25 | Light MOSFET module PWM |
+| GPIO26 | Fan MOSFET module PWM |
+| 3V3 | INA219 logic VCC; PIR/LDR/OLED VCC only when supported by that module |
+| GND | Shared low-voltage ground; MOSFET PWM-side GND |
+
+![CampusWatt circuit diagram](docs/circuit.svg)
 
 The INA219 and OLED share the I²C bus. The INA219 must be in series with the low-voltage load supply to measure the loads. It will not measure anything if it is only connected to SDA/SCL and logic power.
+
+Both loads use separate MOSFET modules. For the pictured `+ / LOAD / −` module style, connect each module's `PWM` input to its GPIO, its PWM-side `GND` to ESP32 GND, and its screw-terminal `+` to the metered positive bus. Connect the load positive to `+`, load negative to `LOAD`, and the module screw-terminal `−` to the DC supply negative. The load negative must not go directly to ground or it will bypass the MOSFET. Match the supply voltage and current to the load and check the MOSFET board's minimum voltage and 3.3 V control-signal ratings before powering it; board variants differ.
 
 ## Settings and operation
 
 - The current sketch defaults to **AO higher in darkness**, matching the behavior you reported. Check the AO value in bright and dark conditions, choose the correct direction in the dashboard, and set the threshold between those readings.
-- If a load's dashboard state says ON but its relay or fan driver does not switch, select its actual input polarity in the dashboard settings: relay active LOW/HIGH and fan driver active HIGH/LOW. The page shows the commanded GPIO state; it cannot sense whether a physical load actually turned on.
-- The dashboard starts in AUTO. In AUTO, the light relay is on only while the room is occupied and dark; the fan MOSFET is on while occupied. Use the controls to switch to manual mode; press AUTO to resume sensor control.
+- If a load's dashboard state says ON but its driver does not switch, select its actual input polarity in dashboard settings. The pictured MOSFET PWM input is normally active HIGH, so choose **HIGH input** for the light output and fan output if that matches your module. The page shows commanded GPIO state; it cannot sense whether a physical load actually turned on.
+- The dashboard starts in AUTO. In AUTO, the light MOSFET is on only while the room is occupied and dark; the fan MOSFET is on while occupied. Use the controls to switch to manual mode; press AUTO to resume sensor control.
 - The dashboard's browser supplies the ESP32's local date/time. The ESP32 keeps time and stores daily watt-hour totals in NVS; after a long power-off, the browser syncs the clock again when the dashboard is opened.
 - Estimated cost is `energy in Wh × configured rate in ₹/kWh ÷ 1000`. For example, at ₹8/kWh, **0.01 Wh costs ₹0.00008**, so the dashboard now shows six decimal places instead of rounding it to ₹0.00. (Wh is energy; W/h is a different unit.)
 - The alert limits are adjustable on the dashboard. The alert needs three consecutive samples over the selected power or current limit.

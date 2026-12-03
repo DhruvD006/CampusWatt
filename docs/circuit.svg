@@ -1,32 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200"><style>text{font-family:Arial,sans-serif;fill:#20343a}.h{font-size:32px;font-weight:bold}.sub{font-size:18px}.title{font-size:20px;font-weight:bold}.p{font-size:16px}.s{font-size:14px}.line{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.box{stroke:#536970;stroke-width:2;rx:12}</style><rect width="1600" height="1200" fill="#f8f6ed"/>
-<text x="40" y="50" class="h">CampusWatt · Complete low-voltage circuit</text><text x="40" y="82" class="sub">ESP32 DevKit V1 · All components and pins from your connection table</text>
-<!-- central controller -->
-<rect x="585" y="160" width="410" height="690" rx="30" fill="#202d33"/><rect x="680" y="260" width="220" height="260" rx="18" fill="#aab7b6"/>
-<text x="630" y="135" class="title">ESP32 DevKit V1 · ESP-WROOM-32</text><text x="735" y="400" class="title">ESP32</text><text x="690" y="808" class="p" fill="white">USB powers the DevKit</text>
-<g fill="#fff" class="p"><text x="603" y="210">3V3</text><text x="603" y="280">GPIO27</text><text x="603" y="350">GPIO34</text><text x="603" y="400">GPIO35</text><text x="603" y="470">GPIO25</text><text x="603" y="520">GPIO26</text><text x="603" y="760">GND</text><text x="915" y="210">GPIO21</text><text x="915" y="260">GPIO22</text></g>
-<!-- component cards -->
-<rect x="40" y="150" width="330" height="160" fill="#e8d6a2" class="box"/><text x="62" y="183" class="title">PIR motion sensor</text><text x="62" y="220" class="p">VCC ← module-rated supply</text><text x="62" y="250" class="p">OUT → GPIO27</text><text x="62" y="280" class="p">GND → common ground</text>
-<rect x="40" y="360" width="330" height="180" fill="#8db59b" class="box"/><text x="62" y="393" class="title">LDR sensor module</text><text x="62" y="430" class="p">VCC ← 3V3 if supported</text><text x="62" y="460" class="p">A0 → GPIO34</text><text x="62" y="490" class="p">D0 → GPIO35 (optional)</text><text x="62" y="520" class="p">GND → common ground</text>
-<rect x="40" y="600" width="400" height="200" fill="#d28baa" class="box"/><text x="62" y="635" class="title">INA219 current sensor</text><text x="62" y="672" class="p">VCC ← 3V3 · GND → common</text><text x="62" y="702" class="p">SDA ↔ GPIO21 · SCL ↔ GPIO22</text><text x="62" y="742" class="p">VIN+ ← supply +5 V</text><text x="62" y="772" class="p">VIN− → metered +5 V bus</text>
-<rect x="1150" y="150" width="400" height="170" fill="#5b98b8" class="box"/><text x="1175" y="185" class="title" fill="white">I²C OLED display</text><text x="1175" y="225" class="p" fill="white">SDA → GPIO21 · SCL → GPIO22</text><text x="1175" y="260" class="p" fill="white">VCC → module-rated voltage</text><text x="1175" y="295" class="p" fill="white">GND → common ground</text>
-<rect x="1150" y="370" width="400" height="170" fill="#74949b" class="box"/><text x="1175" y="405" class="title">Relay module</text><text x="1175" y="445" class="p">IN ← GPIO25 · VCC ← rated supply</text><text x="1175" y="475" class="p">GND → common ground</text><text x="1175" y="510" class="p">COM ← metered +5 V · NO → LED +</text><text x="1175" y="532" class="s">NC unused</text>
-<rect x="1150" y="590" width="400" height="155" fill="#83a76a" class="box"/><text x="1175" y="625" class="title">MOSFET module</text><text x="1175" y="665" class="p">IN/SIG ← GPIO26 · V+ ← metered +5 V*</text><text x="1175" y="695" class="p">GND/source → common ground</text><text x="1175" y="725" class="p">Drain/OUT− → fan −</text>
-<rect x="1150" y="795" width="190" height="100" fill="#f4dc94" class="box"/><text x="1175" y="835" class="title">LED load</text><text x="1175" y="870" class="p">+ from relay NO · − GND</text>
-<rect x="1360" y="795" width="190" height="100" fill="#c7d1d1" class="box"/><text x="1380" y="835" class="title">5 V fan</text><text x="1380" y="870" class="p">+ bus · − MOSFET</text>
-<rect x="40" y="900" width="400" height="130" fill="#e1e5e4" class="box"/><text x="62" y="938" class="title">Current-limited 5 V supply</text><text x="62" y="978" class="p">Positive → INA219 VIN+</text><text x="62" y="1008" class="p">Negative → common ground</text>
-<!-- signal connections -->
-<path d="M370 250 H500 V280 H585" class="line" stroke="#237bb5"/><path d="M370 460 H510 V350 H585" class="line" stroke="#8b45ab"/><path d="M370 490 H530 V400 H585" class="line" stroke="#d07a21"/>
-<path d="M995 210 H1070 V225 H1150" class="line" stroke="#197f73"/><path d="M995 260 H1090 V260 H1150" class="line" stroke="#d2a400"/>
-<path d="M995 470 H1050 V445 H1150" class="line" stroke="#237bb5"/><path d="M995 520 H1080 V665 H1150" class="line" stroke="#39884b"/>
-<path d="M440 702 H500 V210 H585" class="line" stroke="#197f73"/><path d="M440 722 H520 V260 H585" class="line" stroke="#d2a400"/>
-<!-- power/load path -->
-<path d="M440 742 H480 V1060 H40" class="line" stroke="#d34b40"/>
-<path d="M440 772 H500 V1080 H1120 V510 H1150" class="line" stroke="#d34b40"/>
-<path d="M1550 510 H1570 V845 H1340" class="line" stroke="#d34b40"/>
-<path d="M1570 845 H1360" class="line" stroke="#d34b40"/>
-<path d="M1570 845 V700 H1550" class="line" stroke="#d34b40"/>
-<!-- ground common rail -->
-<path d="M440 1008 H520 V760 H585" class="line" stroke="#252525"/><path d="M520 760 H1080 V295 H1150" class="line" stroke="#252525"/><path d="M1080 475 H1150" class="line" stroke="#252525"/><path d="M1080 710 H1150" class="line" stroke="#252525"/><path d="M1080 710 V885 H1150" class="line" stroke="#252525"/><path d="M1080 885 H1360" class="line" stroke="#252525"/>
-<!-- labels -->
-<rect x="560" y="900" width="540" height="120" fill="white" class="box"/><text x="580" y="930" class="title">Shared I²C bus</text><text x="580" y="965" class="p">GPIO21 → INA219 SDA + OLED SDA</text><text x="580" y="995" class="p">GPIO22 → INA219 SCL + OLED SCL</text>
-<text x="40" y="1085" class="s">Red +5 V · Black GND · GPIO/I²C wires are labeled at both ends. * MOSFET V+ only if the module requires it.</text><text x="40" y="1115" class="s">Use 3.3 V-compatible sensor outputs and I²C pull-ups. Keep external +5 V away from ESP32 USB/5V pin. Low-voltage model only.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="1360" viewBox="0 0 1660 1360" role="img" aria-labelledby="title desc">
+<title id="title">CampusWatt one-room low-voltage circuit diagram</title>
+<desc id="desc">ESP32 DevKit V1 with PIR, analog and digital LDR outputs, INA219, OLED, and separate MOSFET modules controlling a DC light and DC fan.</desc>
+<defs>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#172b3a}.title{font-size:34px;font-weight:700}.subtitle{font-size:18px;fill:#4e6575}.cardtitle{font-size:21px;font-weight:700}.body{font-size:17px}.small{font-size:14px}.pin{font-size:16px;font-weight:700}.muted{fill:#5e7180}.white{fill:#f7fbff}.wire{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.thin{stroke-width:2}
+  </style>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d94a43"/></marker>
+</defs>
+<rect width="1660" height="1360" fill="#f4f7fa"/>
+<text x="42" y="54" class="title">CampusWatt · one-room circuit</text>
+<text x="44" y="85" class="subtitle">ESP32 DevKit V1 · DC classroom prototype · light and fan use separate MOSFET modules</text>
+<rect x="42" y="101" width="1576" height="42" rx="10" fill="#fff3d4" stroke="#e5bd5e"/>
+<text x="58" y="128" class="body" font-weight="700">Low-voltage DC only. Match each load’s supply voltage and current rating. Never connect this circuit to 240 V mains.</text>
+
+<!-- Colored signal wires are routed behind the component cards. -->
+<path d="M438 285H540V315H620" class="wire" stroke="#8c48bd"/>
+<path d="M438 495H520V400H620" class="wire" stroke="#df8a22"/>
+<path d="M438 545H565V475H620" class="wire" stroke="#bc4d9b"/>
+<path d="M1040 580H1090V700H1160" class="wire" stroke="#e34a9a"/>
+<path d="M1040 665H1120V910H1160" class="wire" stroke="#3586ca"/>
+
+<!-- PIR -->
+<rect x="48" y="175" width="390" height="185" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="48" y="175" width="390" height="43" rx="16" fill="#f5e7bd"/>
+<text x="68" y="204" class="cardtitle">PIR motion sensor</text>
+<text x="70" y="250" class="body">VCC → ESP32 3V3 (if module supports it)</text>
+<text x="70" y="285" class="body" fill="#8c48bd" font-weight="700">OUT → GPIO27</text>
+<text x="70" y="321" class="body">GND → shared low-voltage GND</text>
+
+<!-- LDR -->
+<rect x="48" y="390" width="390" height="240" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="48" y="390" width="390" height="43" rx="16" fill="#dff0e5"/>
+<text x="68" y="419" class="cardtitle">LDR sensor module</text>
+<text x="70" y="468" class="body">VCC → 3V3 if module supports it</text>
+<text x="70" y="505" class="body" fill="#df8a22" font-weight="700">A0 → GPIO34 (analog)</text>
+<text x="70" y="545" class="body" fill="#bc4d9b" font-weight="700">D0 → GPIO35 (optional)</text>
+<text x="70" y="585" class="body">GND → shared low-voltage GND</text>
+<text x="70" y="610" class="small muted">Keep both ESP32 sensor outputs at or below 3.3 V.</text>
+
+<!-- ESP32 board -->
+<rect x="620" y="160" width="420" height="760" rx="28" fill="#1e303d" stroke="#14232d" stroke-width="3"/>
+<rect x="740" y="225" width="180" height="395" rx="18" fill="#c8d4d8" stroke="#82949b" stroke-width="3"/>
+<rect x="780" y="265" width="100" height="190" rx="9" fill="#6b818b"/>
+<text x="793" y="365" class="cardtitle white">ESP32</text>
+<text x="768" y="485" class="small">DevKit V1</text>
+<text x="724" y="195" class="cardtitle white">ESP32 DevKit V1</text>
+<text x="690" y="235" class="pin white">3V3</text>
+<text x="660" y="315" class="pin white">GPIO27</text>
+<text x="660" y="400" class="pin white">GPIO34</text>
+<text x="660" y="475" class="pin white">GPIO35</text>
+<text x="660" y="580" class="pin white">GPIO25</text>
+<text x="660" y="665" class="pin white">GPIO26</text>
+<text x="672" y="790" class="pin white">GND</text>
+<text x="925" y="260" class="pin white">GPIO21</text>
+<text x="925" y="325" class="pin white">GPIO22</text>
+<text x="955" y="400" class="pin white">3V3</text>
+<text x="955" y="475" class="pin white">GND</text>
+<circle cx="620" cy="315" r="6" fill="#8c48bd"/><circle cx="620" cy="400" r="6" fill="#df8a22"/>
+<circle cx="620" cy="475" r="6" fill="#bc4d9b"/><circle cx="1040" cy="260" r="6" fill="#168b71"/>
+<circle cx="1040" cy="325" r="6" fill="#d0a100"/><circle cx="1040" cy="580" r="6" fill="#e34a9a"/>
+<circle cx="1040" cy="665" r="6" fill="#3586ca"/>
+<text x="668" y="850" class="small white">USB powers the ESP32. Do not feed external +5 V into GPIO pins.</text>
+
+<!-- INA219 -->
+<rect x="1190" y="170" width="425" height="215" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="1190" y="170" width="425" height="43" rx="16" fill="#f2dce8"/>
+<text x="1210" y="199" class="cardtitle">INA219 current sensor</text>
+<text x="1215" y="245" class="body" fill="#168b71" font-weight="700">SDA ← GPIO21 · SCL ← GPIO22</text>
+<text x="1215" y="278" class="body">VCC → ESP32 3V3 · GND → shared GND</text>
+<text x="1215" y="320" class="body">VIN+ ← external DC supply +</text>
+<text x="1215" y="352" class="body">VIN− → metered load + bus</text>
+
+<!-- OLED -->
+<rect x="1190" y="410" width="425" height="180" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="1190" y="410" width="425" height="43" rx="16" fill="#dcecf7"/>
+<text x="1210" y="439" class="cardtitle">I²C OLED display</text>
+<text x="1215" y="485" class="body" fill="#168b71" font-weight="700">SDA ← GPIO21 · SCL ← GPIO22</text>
+<text x="1215" y="520" class="body">VCC → module-rated supply (3V3 if supported)</text>
+<text x="1215" y="555" class="body">GND → shared low-voltage GND</text>
+
+<!-- Light MOSFET -->
+<rect x="1160" y="625" width="455" height="180" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="1160" y="625" width="455" height="43" rx="16" fill="#f8dfeb"/>
+<text x="1180" y="654" class="cardtitle">Light MOSFET module (replaces relay)</text>
+<text x="1180" y="700" class="body" fill="#e34a9a" font-weight="700">PWM ← GPIO25 · control GND ← ESP32 GND</text>
+<text x="1180" y="735" class="body">Screw + → metered + bus and light +</text>
+<text x="1180" y="770" class="body">LOAD → light − · screw − → supply − / GND</text>
+
+<!-- Fan MOSFET -->
+<rect x="1160" y="835" width="455" height="180" rx="16" fill="#fff" stroke="#b7c7d3" stroke-width="2"/>
+<rect x="1160" y="835" width="455" height="43" rx="16" fill="#dce9f8"/>
+<text x="1180" y="864" class="cardtitle">Fan MOSFET module</text>
+<text x="1180" y="910" class="body" fill="#3586ca" font-weight="700">PWM ← GPIO26 · control GND ← ESP32 GND</text>
+<text x="1180" y="945" class="body">Screw + → metered + bus and fan +</text>
+<text x="1180" y="980" class="body">LOAD → fan − · screw − → supply − / GND</text>
+
+<!-- Shared I2C bus labels -->
+<rect x="1070" y="535" width="100" height="85" rx="10" fill="#eef5f0" stroke="#9bb8aa"/>
+<text x="1083" y="565" class="small" font-weight="700">SHARED I²C</text>
+<text x="1080" y="589" class="small">GPIO21 → both SDA</text>
+<text x="1080" y="609" class="small">GPIO22 → both SCL</text>
+
+<!-- Power and load wiring panel -->
+<rect x="48" y="1045" width="1567" height="265" rx="18" fill="#fff" stroke="#aebfc9" stroke-width="2"/>
+<text x="72" y="1082" class="cardtitle">External supply, metering, and switched loads</text>
+<rect x="78" y="1110" width="260" height="112" rx="12" fill="#fff5e3" stroke="#d5bc84" stroke-width="2"/>
+<text x="98" y="1143" class="cardtitle">Current-limited DC supply</text>
+<text x="98" y="1176" class="body">+ → INA219 VIN+</text>
+<text x="98" y="1205" class="body">− → shared low-voltage GND</text>
+<rect x="410" y="1110" width="255" height="112" rx="12" fill="#f7e7f0" stroke="#d6b5c8" stroke-width="2"/>
+<text x="430" y="1143" class="cardtitle">INA219 shunt</text>
+<text x="430" y="1176" class="body">VIN+ supply side</text>
+<text x="430" y="1205" class="body">VIN− load side</text>
+<rect x="740" y="1110" width="300" height="112" rx="12" fill="#fff0ef" stroke="#d8a6a2" stroke-width="2"/>
+<text x="760" y="1143" class="cardtitle">Metered +DC bus</text>
+<text x="760" y="1176" class="body">VIN− → both module screw +</text>
+<text x="760" y="1205" class="body">Measure both loads after VIN−</text>
+<rect x="1110" y="1110" width="450" height="112" rx="12" fill="#edf2f5" stroke="#b7c7d3" stroke-width="2"/>
+<text x="1130" y="1143" class="cardtitle">Common low-voltage ground</text>
+<text x="1130" y="1176" class="body">Supply −, INA219 GND, ESP32 GND, sensors</text>
+<text x="1130" y="1205" class="body">and both module load-side screw − terminals</text>
+<path d="M338 1166H410" class="wire" stroke="#d94a43" marker-end="url(#arr)"/>
+<path d="M665 1166H740" class="wire" stroke="#d94a43" marker-end="url(#arr)"/>
+<text x="72" y="1260" class="body" font-weight="700">At each MOSFET: the light/fan positive lead goes to +; its negative lead goes to LOAD. Do not connect the load negative straight to GND, or the MOSFET is bypassed.</text>
+<text x="72" y="1290" class="small muted">Set the light output to active HIGH in dashboard settings. Confirm each module accepts 3.3 V PWM and is rated for your DC load voltage/current; some driver boards require more than 5 V.</text>
+
+<text x="48" y="1338" class="small muted">Signal colors: purple PIR · orange LDR A0 · pink LDR D0 · pink/blue light/fan PWM. GPIO21/22 I²C wiring is listed on both display/meter cards; red arrows show the metered positive supply path.</text>
+</svg>
