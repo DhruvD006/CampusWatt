@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="760" viewBox="0 0 1020 760">
+<style>text{font:16px Arial;fill:#132d39}.h{font:bold 28px Arial}.s{font:bold 18px Arial;fill:#006456}.w{stroke:#006456;stroke-width:3;fill:none}rect{fill:#eaf5f2;stroke:#8cb7ad}</style>
+<rect width="1020" height="760" style="fill:white"/>
+<text x="32" y="48" class="h">CampusWatt · Single-classroom DC prototype</text>
+<text x="32" y="82">Proposed wiring for a classic ESP32-WROOM-32 DevKit. Verify module labels before assembly.</text>
+<text x="32" y="135" class="s">01   Metered load power</text>
+<text x="32" y="190">5 V DC (+)</text><path class="w" d="M120 184 H170 M365 184 H425 V252 H500 M425 184 H500"/>
+<rect x="170" y="161" width="195" height="46"/><text x="180" y="190">VIN+  INA219  VIN−</text>
+<circle cx="425" cy="184" r="5" fill="#006456"/>
+<text x="510" y="190">Relay COM → NO → 5 V LED module (+)</text>
+<text x="510" y="215">LED module (−) → common GND</text>
+<text x="510" y="258">5 V fan (+)   |   fan (−) → MOSFET drain</text>
+<text x="510" y="284">N-MOSFET source → common GND</text>
+<text x="32" y="326">Use a current-limited supply. For an inductive fan, follow its specified protection circuit.</text>
+<text x="32" y="370" class="s">02   ESP32 control and sensing</text>
+<rect x="32" y="391" width="950" height="194" rx="8"/>
+<text x="50" y="422">GPIO21 / GPIO22</text><text x="240" y="422">SDA / SCL → INA219 and I²C OLED in parallel. Pull both lines up to 3.3 V only.</text>
+<text x="50" y="457">GPIO27</text><text x="240" y="457">← PIR digital OUT, verified 3.3 V logic. Power PIR per its module rating.</text>
+<text x="50" y="492">GPIO34 (ADC1)</text><text x="240" y="492">← divider midpoint between LDR to 3.3 V and 10 kΩ resistor to GND.</text>
+<text x="50" y="527">GPIO25</text><text x="240" y="527">→ 3.3 V-compatible relay module IN. Power 5 V coil module upstream of meter.</text>
+<text x="50" y="562">GPIO26</text><text x="240" y="562">→ 3.3 V-compatible low-side MOSFET module IN with default-OFF bias.</text>
+<text x="32" y="625">USB powers DevKit. Use 3.3 V for compatible INA219 and OLED logic. Join all circuit grounds.</text>
+<text x="32" y="654">Keep external 5 V separate from USB 5 V. Use a current-limited LED module and a boot-safe relay input.</text>
+<text x="32" y="696" class="s">03   Local dashboard</text>
+<text x="32" y="727">Browser ⇄ Wi-Fi ⇄ ESP32 · ESP-IDF HTTP server serves embedded HTML, CSS, JavaScript and readings.</text>
+</svg>
